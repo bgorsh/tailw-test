@@ -189,7 +189,7 @@
           Примеры моих работ
         </h2>
         <div class="portfolio-wrap flex flex-wrap gap-[60px] mb-[40px] items-center justify-center" id='prodCards'>
-          <div class="portfolio-card bg-cover bg-center h-[250px] md:w-[48%] sm:w-[100%] lg:w-[30%]  bg-sky-100 border-[3px] border-white-950 items-center cursor-pointer hover:transform-translate-y-0 justify-center rounded-[20px] overflow-hidden" :style="{ backgroundImage: `url(${card.img})`}" v-for="card in cards" :key='card.id'>
+          <div class="portfolio-card bg-cover bg-center h-[250px] flex-shrink-1 md:w-[48%] sm:w-[100%] lg:w-[30%]  bg-sky-100 border-[3px] border-white-950 items-center cursor-pointer hover:transform-translate-y-0 justify-center rounded-[20px] overflow-hidden" :style="{ backgroundImage: `url(${card.img})`}" v-for="card in cards" :key='card.id'>
             <div class="portfolio-card__content w-full h-full items-center flex flex-col justify-center p-[30px] bg-sky-200 rounded-[20px] transform translate-y-[110%] transition-all duration-500 ease-in-out hover:shadow-5xl cursor-pointer">
               <h3 class="text-xl mt-[20px] font-bold text-center md:text-md sm:text-3sm text-blue-950 text-balance">{{ card.title }}</h3>
               <p class="text-md md:text-sm sm:text-sm text-center text-black mb-3 text-balance">{{ card.description }}</p>             
