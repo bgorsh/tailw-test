@@ -180,246 +180,217 @@ createApp({
     }).mount('#prodCards');
 
 
-// Form validation
-document.addEventListener('DOMContentLoaded', function () {
-	const form = document.getElementById('orderForm')
-	const nameInput = document.getElementById('name')
-	const emailInput = document.getElementById('email')
-	const phoneInput = document.getElementById('phone')
-	const submitButton = document.getElementById('submit')
-	const messageDiv = document.getElementById('message')
+ // Form validation
+        document.addEventListener('DOMContentLoaded', function () {
+            const form = document.getElementById('orderForm')
+            const nameInput = document.getElementById('name')
+            const emailInput = document.getElementById('email')
+            const phoneInput = document.getElementById('phone')
+            const submitButton = document.getElementById('submit')
+            const messageDiv = document.getElementById('message')
 
-	// Маска для телефона
-	function applyPhoneMask(value) {
-		let digits = value.replace(/\D/g, '')
-		if (digits.length > 11) {
-			digits = digits.substring(0, 11)
-		}
-		let masked = ''
-		if (digits.length > 0) {
-			masked = '+7 '
-		}
-		if (digits.length > 1) {
-			masked += '(' + digits.substring(1, 4)
-		}
-		if (digits.length >= 4) {
-			masked += ') ' + digits.substring(4, 7)
-		}
-		if (digits.length >= 7) {
-			masked += '-' + digits.substring(7, 9)
-		}
-		if (digits.length >= 9) {
-			masked += '-' + digits.substring(9, 11)
-		}
-		return masked
-	}
+            // Маска для телефона
+            function applyPhoneMask(value) {
+                let digits = value.replace(/\D/g, '')
+                if (digits.length > 11) {
+                    digits = digits.substring(0, 11)
+                }
+                let masked = ''
+                if (digits.length > 0) {
+                    masked = '+7 '
+                }
+                if (digits.length > 1) {
+                    masked += '(' + digits.substring(1, 4)
+                }
+                if (digits.length >= 4) {
+                    masked += ') ' + digits.substring(4, 7)
+                }
+                if (digits.length >= 7) {
+                    masked += '-' + digits.substring(7, 9)
+                }
+                if (digits.length >= 9) {
+                    masked += '-' + digits.substring(9, 11)
+                }
+                return masked
+            }
 
-	// Валидация email
-	function validateEmail(email) {
-		const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-		return emailRegex.test(email)
-	}
-	// Валидация имени
-	function validateName(name) {
-		const nameRegex = /^[а-яА-Яa-zA-Z\s]{2,}$/
-		return nameRegex.test(name)
-	}
-	// Валидация телефона
-	function validatePhone(phone) {
-		const digits = phone.replace(/\D/g, '')
-		return (
-			digits.length === 11 && (digits.startsWith('7') || digits.startsWith('8'))
-		)
-	}
+            // Валидация email
+            function validateEmail(email) {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+                return emailRegex.test(email)
+            }
+            
+            // Валидация имени
+            function validateName(name) {
+                const nameRegex = /^[а-яА-Яa-zA-Z\s]{2,}$/
+                return nameRegex.test(name)
+            }
+            
+            // Валидация телефона
+            function validatePhone(phone) {
+                const digits = phone.replace(/\D/g, '')
+                return (
+                    digits.length === 11 && (digits.startsWith('7') || digits.startsWith('8'))
+                )
+            }
 
-	// Обновление состояния кнопки отправки
-	function updateSubmitButton() {
-		const isNameValid = validateName(nameInput.value.trim())
-		const isEmailValid = validateEmail(emailInput.value.trim())
-		const isPhoneValid = validatePhone(phoneInput.value)
-		const isCheckboxChecked = document.getElementById('checkbox').checked
+            // Обработчик ввода для имени
+            nameInput.addEventListener('input', function () {
+                const trimmedValue = this.value.trim()
+                if (trimmedValue.length > 0) {
+                    if (!validateName(trimmedValue)) {
+                        this.style.borderColor = '#ef4444'
+                    } else {
+                        this.style.borderColor = '#2563eb'
+                    }
+                } else {
+                    this.style.borderColor = '#2563eb'
+                }
+            })
 
-		const isValid =
-			isNameValid && isEmailValid && isPhoneValid && isCheckboxChecked
-		submitButton.disabled = !isValid
+            // Обработчик ввода для email
+            emailInput.addEventListener('input', function () {
+                const trimmedValue = this.value.trim()
+                if (trimmedValue.length > 0) {
+                    if (!validateEmail(trimmedValue)) {
+                        this.style.borderColor = '#ef4444'
+                    } else {
+                        this.style.borderColor = '#2563eb'
+                    }
+                } else {
+                    this.style.borderColor = '#2563eb'
+                }
+            })
 
-		if (isValid) {
-			submitButton.classList.remove('opacity-50', 'cursor-not-allowed')
-			submitButton.classList.add('hover:bg-sky-200', 'hover:text-blue-950')
-		} else {
-			submitButton.classList.add('opacity-50', 'cursor-not-allowed')
-			submitButton.classList.remove('hover:bg-sky-200', 'hover:text-blue-950')
-		}
-	}
+            // Обработчик ввода для телефона с маской
+            phoneInput.addEventListener('input', function (e) {
+                const cursorPosition = this.selectionStart
+                const originalValue = this.value
+                const maskedValue = applyPhoneMask(originalValue)
+                this.value = maskedValue
 
-	// Обработчик ввода для имени
-	nameInput.addEventListener('input', function () {
-		const trimmedValue = this.value.trim()
-		if (trimmedValue.length > 0) {
-			if (!validateName(trimmedValue)) {
-				this.style.borderColor = '#ef4444'
-			} else {
-				this.style.borderColor = '#2563eb'
-			}
-		} else {
-			this.style.borderColor = '#2563eb'
-		}
-		updateSubmitButton()
-	})
+                if (originalValue.length < maskedValue.length) {
+                    this.setSelectionRange(cursorPosition + 1, cursorPosition + 1)
+                } else if (originalValue.length > maskedValue.length) {
+                    this.setSelectionRange(cursorPosition - 1, cursorPosition - 1)
+                }
 
-	// Обработчик ввода для email
-	emailInput.addEventListener('input', function () {
-		const trimmedValue = this.value.trim()
-		if (trimmedValue.length > 0) {
-			if (!validateEmail(trimmedValue)) {
-				this.style.borderColor = '#ef4444'
-			} else {
-				this.style.borderColor = '#2563eb'
-			}
-		} else {
-			this.style.borderColor = '#2563eb'
-		}
-		updateSubmitButton()
-	})
+                if (maskedValue.replace(/\D/g, '').length > 0) {
+                    if (!validatePhone(maskedValue)) {
+                        this.style.borderColor = '#ef4444'
+                    } else {
+                        this.style.borderColor = '#2563eb'
+                    }
+                } else {
+                    this.style.borderColor = '#2563eb'
+                }
+            })
 
-	// Обработчик ввода для телефона с маской
-	phoneInput.addEventListener('input', function (e) {
-		const cursorPosition = this.selectionStart
-		const originalValue = this.value
-		const maskedValue = applyPhoneMask(originalValue)
-		this.value = maskedValue
+            // Функция отправки данных на сервер
+            async function sendFormData(formData) {
+                try {
+                    const response = await fetch('./api/send.php', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(formData),
+                    })
 
-		if (originalValue.length < maskedValue.length) {
-			this.setSelectionRange(cursorPosition + 1, cursorPosition + 1)
-		} else if (originalValue.length > maskedValue.length) {
-			this.setSelectionRange(cursorPosition - 1, cursorPosition - 1)
-		}
+                    if (response.ok) {
+                        return { success: true }
+                    } else {
+                        const errorText = await response.text()
+                        return { success: false, error: errorText }
+                    }
+                } catch (error) {
+                    return { success: false, error: error.message }
+                }
+            }
 
-		if (maskedValue.replace(/\D/g, '').length > 0) {
-			if (!validatePhone(maskedValue)) {
-				this.style.borderColor = '#ef4444'
-			} else {
-				this.style.borderColor = '#2563eb'
-			}
-		} else {
-			this.style.borderColor = '#2563eb'
-		}
-		updateSubmitButton()
-	})
+            // Обработчик отправки формы
+            form.addEventListener('submit', async function (e) {
+                e.preventDefault()
 
-	// Обработчик для чекбокса
-	document
-		.getElementById('checkbox')
-		.addEventListener('change', updateSubmitButton)
+                // Сброс стилей ошибок
+                nameInput.style.borderColor = '#2563eb'
+                emailInput.style.borderColor = '#2563eb'
+                phoneInput.style.borderColor = '#2563eb'
 
-	// Функция отправки данных на сервер
-	async function sendFormData(formData) {
-		try {
-			const response = await fetch('./api/send.php', {
-				method: 'POST',
-				headers: {
-					'Content-Type': 'application/json',
-				},
-				body: JSON.stringify(formData),
-			})
+                const nameValid = validateName(nameInput.value.trim())
+                const emailValid = validateEmail(emailInput.value.trim())
+                const phoneValid = validatePhone(phoneInput.value)
+                const checkboxChecked = document.getElementById('checkbox').checked
 
-			if (response.ok) {
-				return { success: true }
-			} else {
-				const errorText = await response.text()
-				return { success: false, error: errorText }
-			}
-		} catch (error) {
-			return { success: false, error: error.message }
-		}
-	}
+                let hasErrors = false
 
-	// Обработчик отправки формы
-	form.addEventListener('submit', async function (e) {
-		e.preventDefault()
+                if (!nameValid) {
+                    nameInput.style.borderColor = '#ef4444'
+                    hasErrors = true
+                }
 
-		const nameValid = validateName(nameInput.value.trim())
-		const emailValid = validateEmail(emailInput.value.trim())
-		const phoneValid = validatePhone(phoneInput.value)
-		const checkboxChecked = document.getElementById('checkbox').checked
+                if (!emailValid) {
+                    emailInput.style.borderColor = '#ef4444'
+                    hasErrors = true
+                }
 
-		if (!nameValid) {
-			nameInput.style.borderColor = '#ef4444'
-			showMessage(
-				'Пожалуйста, введите корректное имя (минимум 2 буквы)',
-				'error'
-			)
-			return
-		}
+                if (!phoneValid) {
+                    phoneInput.style.borderColor = '#ef4444'
+                    hasErrors = true
+                }
 
-		if (!emailValid) {
-			emailInput.style.borderColor = '#ef4444'
-			showMessage('Пожалуйста, введите корректный email', 'error')
-			return
-		}
+                if (!checkboxChecked) {
+                    hasErrors = true
+                }
 
-		if (!phoneValid) {
-			phoneInput.style.borderColor = '#ef4444'
-			showMessage('Пожалуйста, введите корректный номер телефона', 'error')
-			return
-		}
+                if (hasErrors) {
+                    let errorMessage = 'Введите правильные данные'
+                    showMessage(errorMessage, 'error')
+                    return
+                }
 
-		if (!checkboxChecked) {
-			showMessage('Пожалуйста, согласитесь на обработку данных', 'error')
-			return
-		}
+                // Собираем данные формы
+                const formData = {
+                    name: nameInput.value.trim(),
+                    email: emailInput.value.trim(),
+                    phone: phoneInput.value,
+                    consent: checkboxChecked,
+                    timestamp: new Date().toISOString(),
+                }
 
-		// Собираем данные формы
-		const formData = {
-			name: nameInput.value.trim(),
-			email: emailInput.value.trim(),
-			phone: phoneInput.value,
-			consent: checkboxChecked,
-			timestamp: new Date().toISOString(),
-		}
+                // Отправляем данные
+                submitButton.disabled = true
+                submitButton.textContent = 'Отправка...'
+                submitButton.style.opacity = '0.75'
 
-		// Отправляем данные
-		submitButton.disabled = true
-		submitButton.textContent = 'Отправка...'
-		submitButton.classList.add('opacity-75')
+                const result = await sendFormData(formData)
 
-		const result = await sendFormData(formData)
+                if (result.success) {
+                    showMessage('Форма успешно отправлена!', 'success')
+                    form.reset()
+                    nameInput.style.borderColor = '#2563eb'
+                    emailInput.style.borderColor = '#2563eb'
+                    phoneInput.style.borderColor = '#2563eb'
+                } else {
+                    showMessage('Ошибка при отправке формы. Попробуйте позже.', 'error')
+                    console.error('Error details:', result.error)
+                }
 
-		if (result.success) {
-			showMessage('Форма успешно отправлена!', 'success')
-			form.reset()
-			nameInput.style.borderColor = '#2563eb'
-			emailInput.style.borderColor = '#2563eb'
-			phoneInput.style.borderColor = '#2563eb'
-		} else {
-			showMessage('Ошибка при отправке формы. Попробуйте позже.', 'error')
-			console.error('Error details:', result.error)
-		}
+                submitButton.disabled = false
+                submitButton.textContent = 'Отправить'
+                submitButton.style.opacity = '1'
+            })
 
-		submitButton.disabled = false
-		submitButton.textContent = 'Отправить'
-		submitButton.classList.remove('opacity-75')
-		updateSubmitButton()
-	})
-
-	// Функция отображения сообщений
-	function showMessage(text, type) {
-		messageDiv.textContent = text
-		messageDiv.className = 'mt-4 text-center p-3 rounded-lg'
-
-		if (type === 'success') {
-			messageDiv.classList.add('bg-green-100', 'text-green-800')
-		} else {
-			messageDiv.classList.add('bg-red-100', 'text-red-800')
-		}
-
-		messageDiv.classList.remove('hidden')
-
-		// Скрываем сообщение через 5 секунд
-		setTimeout(() => {
-			messageDiv.classList.add('hidden')
-		}, 5000)
-	}
-	// Инициализация состояния кнопки
-	updateSubmitButton()
-})
+            // Функция отображения сообщений
+            function showMessage(text, type) {
+                messageDiv.textContent = text
+                messageDiv.className = 'message'
+                messageDiv.classList.add(type)
+                
+                // Скрываем сообщение через 5 секунд
+                setTimeout(() => {
+                    messageDiv.classList.remove('success', 'error')
+                    messageDiv.style.display = 'none'
+                }, 5000)
+            }
+        })
